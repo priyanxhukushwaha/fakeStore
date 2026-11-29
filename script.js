@@ -10,15 +10,19 @@ async function fetchProducts() {
 
         const response = await fetch("https://fakestoreapi.com/products");
 
+        if (!response.ok) {
+            throw new Error(`Request failed with status ${response.status}`);
+        }
+
         const data = await response.json();
 
         products = data;
 
-        displayProducts(products);
+        filterProducts();
 
     } catch (error) {
         productGrid.innerHTML = "<p>Something went wrong!</p>";
-        console.log(error);
+        console.error("Unable to fetch products:", error);
     }
 }
 
@@ -67,8 +71,7 @@ function displayProducts(productList) {
 
 fetchBtn.addEventListener("click", fetchProducts);
 
-categoryFilter.addEventListener("change", () => {
-
+function filterProducts() {
     const selectedCategory = categoryFilter.value;
 
     if (selectedCategory === "all") {
@@ -81,5 +84,6 @@ categoryFilter.addEventListener("change", () => {
 
         displayProducts(filteredProducts);
     }
+}
 
-});
+categoryFilter.addEventListener("change", filterProducts);
